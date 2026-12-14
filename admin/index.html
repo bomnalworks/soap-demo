@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>홈페이지 관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{--bg:#F7F5F0;--panel:#fff;--ink:#2D2A25;--mute:#7F776D;--line:#E2DACD;--accent:#4E6A3C;--accent-soft:#EEF2E8;--warn:#9A4B1E;--warn-soft:#FBEFE6;
+    --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;word-break:keep-all}
+  button,input,textarea,select{font:inherit;color:inherit}
+  a{color:inherit}
+  .bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;height:58px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .bar h1{font-size:16px;font-weight:600}
+  .bar .who{margin-left:auto;font-size:13px;color:var(--mute)}
+  .bar a{font-size:13px}
+  .state{font-size:12.5px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+  .state.run{background:#FFF6DA;color:#8A6A00}
+  .state.fail{background:var(--warn-soft);color:var(--warn)}
+  .layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 58px)}
+  nav.side{border-right:1px solid var(--line);padding:18px 12px;background:#FBFAF7}
+  nav.side h2{font-size:12px;color:var(--mute);font-weight:500;margin:14px 10px 6px}
+  nav.side h2:first-child{margin-top:0}
+  nav.side button.item{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+  nav.side button.item:hover{background:#F0ECE4}
+  nav.side button.item.on{background:var(--ink);color:#fff}
+  nav.side button.item small{display:block;font-size:11.5px;color:var(--mute)}
+  nav.side button.item.on small{color:#cfc8bd}
+  .new{margin:8px 10px 0;width:calc(100% - 20px)}
+  main{padding:28px 32px 120px;max-width:1180px}
+  .empty{color:var(--mute);padding:60px 0}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .head h2{font-size:21px;font-weight:600}
+  .head .path{font-size:12px;color:var(--mute)}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+  .field .hint{font-size:12.5px;color:var(--mute);margin-top:4px}
+  input[type=text],input[type=date],input[type=url],textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  textarea{resize:vertical;line-height:1.7}
+  .bodywrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .tools button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;font-size:12.5px;cursor:pointer}
+  .tools button:hover{border-color:var(--ink)}
+  .preview{border:1px dashed var(--line);border-radius:8px;padding:14px 16px;background:#fff;overflow:auto;max-height:560px}
+  .preview .ptitle{font-size:12px;color:var(--mute);margin-bottom:8px}
+  .preview p,.preview ul,.preview ol{margin-bottom:12px}
+  .preview ul,.preview ol{padding-left:20px}
+  .preview h3,.preview h4{margin:14px 0 6px}
+  .preview img{max-width:100%;border-radius:4px}
+  .btn{border:1px solid var(--ink);background:#fff;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:14px}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.primary:disabled{opacity:.4;cursor:default}
+  .btn.danger{border-color:var(--warn);color:var(--warn)}
+  .btn.small{padding:5px 12px;font-size:13px}
+  .savebar{position:fixed;left:240px;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:14px 32px;background:rgba(255,255,255,.96);border-top:1px solid var(--line)}
+  .savebar .msg{font-size:13.5px;color:var(--mute)}
+  .savebar .msg.err{color:var(--warn)}
+  .savebar .msg a{text-decoration:underline}
+  .savebar .grow{flex:1}
+  .dirty-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#D08A2E;margin-left:6px;vertical-align:middle}
+  .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font-size:14px;color:var(--mute);z-index:50}
+  @media(max-width:860px){
+    .layout{grid-template-columns:1fr}
+    nav.side{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:10px}
+    nav.side h2{display:none}
+    nav.side button.item{white-space:nowrap;width:auto}
+    nav.side button.item small{display:none}
+    .new{width:auto;margin:0;white-space:nowrap}
+    main{padding:20px 16px 140px}
+    .bodywrap{grid-template-columns:1fr}
+    .savebar{left:0;padding:12px 16px;flex-wrap:wrap}
+    .bar .who{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="loading" id="loading">관리자 화면을 여는 중이에요…</div>
+
+<header class="bar">
+  <h1 id="site-name">홈페이지 관리</h1>
+  <span class="state" id="deploy-state" hidden></span>
+  <span class="who" id="who"></span>
+  <a id="site-link" href="#" target="_blank" rel="noopener">홈페이지 보기</a>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side"></nav>
+  <main id="main"><p class="empty">왼쪽에서 고칠 곳을 골라 주세요.</p></main>
+</div>
+
+<div class="savebar" id="savebar" hidden>
+  <button class="btn primary" id="save">저장하고 홈페이지에 반영</button>
+  <span class="msg" id="msg"></span>
+  <span class="grow"></span>
+  <button class="btn danger small" id="del" hidden>이 소식 지우기</button>
+</div>
+
+<input type="file" id="pick-image" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

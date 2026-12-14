@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<!-- 관리자 기능 예시용 복사본이라 검색에 안 나오게 해요 (원본과 내용이 같아서) -->
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="{{name}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="{{base}}images/hero.jpg">
+<!--
+  ▣ 이 파일은 디자인 틀이에요. 글은 content/ 폴더의 .md 파일에 있고,
+    관리자 화면에서 고치면 build.mjs 가 이 틀에 글을 끼워 홈페이지를 만듭니다.
+    {{이름}} 과 &lt;!--@이름--&gt; 자리에 글이 들어가요.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    /* 공방 사진에서 뽑은 색: 햇살 든 흰 벽, 나무 선반, 솔잎, 젤리 비누 */
+    --paper:#F7F5F0;
+    --linen:#ECE6DC;
+    --pine:#4E6A3C;
+    --ink:#2D2A25;
+    --mute:#7F776D;
+    --line:#D8D0C4;
+    --jelly-pink:#F4A3BF; --jelly-aqua:#8FD3E4; --jelly-lime:#BFE08F; --jelly-lilac:#B7A6EA; --jelly-sun:#F8D774;
+    --sans:"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:64px}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:15px;line-height:1.8;word-break:keep-all;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+  .label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:12px}
+  h2{font-size:24px;font-weight:600;letter-spacing:-.015em;margin-bottom:10px}
+  .lead{color:var(--mute);max-width:38em}
+  section{padding:110px 0 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 16px;border:1px solid var(--ink);font-size:13px;background:transparent;cursor:pointer;transition:background .2s,color .2s}
+  .btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.solid{background:var(--ink);color:var(--paper)}
+  .btn.solid:hover{background:transparent;color:var(--ink)}
+  .mark{display:inline-grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--pine);border-radius:50%;color:var(--pine);font-size:12px;font-weight:700}
+  /* 사진 자리: 사진이 없으면 리넨색 칸이 보여요 */
+  .pic{background:var(--linen) center/cover no-repeat}
+
+  /* ---------- 상단 메뉴 ---------- */
+  .top{position:sticky;top:0;z-index:30;background:rgba(247,245,240,.94);backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .2s}
+  .top.scrolled{border-color:var(--line)}
+  .top .wrap{max-width:none;display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+  .nav{display:flex;gap:26px;list-style:none;font-size:13px;color:var(--mute)}
+  .nav a:hover{color:var(--ink)}
+  .top-actions{display:flex;align-items:center;gap:14px;margin-left:28px}
+  .top-actions .btn{height:32px;padding:0 14px}
+  .menu-btn{display:none;background:none;border:0;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+
+  /* ---------- 첫 화면 ---------- */
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;height:calc(100vh - 60px);min-height:560px}
+  .hero .pic{background-position:center 40%}
+  .hero .intro{display:flex;flex-direction:column;justify-content:flex-end;padding:0 8vw 72px 64px;
+    background:linear-gradient(118deg,rgba(255,250,235,0) 30%,rgba(255,246,222,.75) 46%,rgba(255,250,235,0) 60%),var(--paper)}
+  .hero h1{font-size:clamp(26px,2.8vw,36px);font-weight:600;line-height:1.45;letter-spacing:-.02em;margin-bottom:16px}
+  .hero p{color:var(--mute);max-width:26em;margin-bottom:28px}
+  .hero .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .jelly{display:flex;gap:6px;margin-bottom:26px}
+  .jelly i{width:14px;height:12px;border-radius:5px;box-shadow:inset -2px -2px 3px rgba(0,0,0,.08),inset 2px 2px 2px rgba(255,255,255,.6)}
+  .jelly i:nth-child(1){background:var(--jelly-pink);border-radius:50% 50% 45% 45%}
+  .jelly i:nth-child(2){background:var(--jelly-aqua);border-radius:50%}
+  .jelly i:nth-child(3){background:var(--jelly-lime)}
+  .jelly i:nth-child(4){background:var(--jelly-lilac);border-radius:6px 6px 50% 50%}
+  .jelly i:nth-child(5){background:var(--jelly-sun);border-radius:50%}
+
+  /* ---------- 세 가지 수업 ---------- */
+  .classes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:36px}
+  .classes article{border-top:1px solid var(--ink);padding-top:16px;display:flex;flex-direction:column}
+  .classes .pic{aspect-ratio:4/5;margin-bottom:18px}
+  .classes h3{font-size:17px;font-weight:600;margin-bottom:2px}
+  .classes .for{font-size:13px;color:var(--pine);margin-bottom:10px}
+  .classes p{font-size:14px;color:var(--mute);margin-bottom:16px}
+  .spec{display:grid;grid-template-columns:70px 1fr;font-size:13px;border-top:1px solid var(--line);margin-top:auto;margin-bottom:16px}
+  .spec dt,.spec dd{padding:6px 0;border-bottom:1px solid var(--line)}
+  .spec dt{color:var(--mute)}
+  .classes .btn{align-self:flex-start}
+
+  /* ---------- 공방의 하루 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;margin-top:32px}
+  .grid figure{position:relative;aspect-ratio:4/5;background:var(--linen);overflow:hidden}
+  .grid figure:nth-child(1){grid-row:span 2;aspect-ratio:auto}
+  .grid .ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s ease}
+  .grid .ph.on{opacity:1}
+  .more{display:inline-block;margin-top:18px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+  /* ---------- 진행 과정 (실제 순서라 번호 사용) ---------- */
+  .steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--ink);margin-top:32px;counter-reset:s}
+  .steps li{counter-increment:s;padding:12px 16px 0;border-right:1px solid var(--line);min-height:140px}
+  .steps li:first-child{padding-left:0}
+  .steps li:last-child{border-right:0}
+  .steps li::before{content:counter(s);display:block;font-size:12.5px;color:var(--mute);margin-bottom:22px}
+  .steps b{display:block;font-weight:600;margin-bottom:4px}
+  .steps span{font-size:13px;color:var(--mute);line-height:1.65;display:block}
+
+  /* ---------- FAQ ---------- */
+  .faq{display:grid;grid-template-columns:1fr 1.6fr;gap:32px}
+  .faq .qs{border-top:1px solid var(--ink)}
+  details{border-bottom:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;padding:11px 28px 11px 0;font-size:14.5px;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:2px;top:10px;color:var(--mute)}
+  details[open] summary::after{content:"−"}
+  details p{padding:0 0 16px;color:var(--mute);font-size:14px}
+
+  /* ---------- 오시는 길 ---------- */
+  .visit > div{max-width:520px}
+  .info{border-top:1px solid var(--ink);display:grid;grid-template-columns:96px 1fr;font-size:14px;margin-top:24px}
+  .info dt,.info dd{padding:9px 0;border-bottom:1px solid var(--line)}
+  .info dt{color:var(--mute)}
+  .visit .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+
+  footer.site{margin-top:120px;padding:22px 0 40px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+  footer.site .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .dock{display:none}
+
+  /* ---------- 태블릿·모바일 ---------- */
+  @media(max-width:860px){
+    .nav{display:none}
+    .menu-btn{display:block}
+    .top-actions .btn{display:none}
+    .top.open .nav{display:flex;flex-direction:column;gap:0;position:absolute;top:60px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:8px 28px 18px;font-size:16px;color:var(--ink)}
+    .top.open .nav a{display:block;padding:8px 0}
+    .hero{grid-template-columns:1fr;height:auto;min-height:0}
+    .hero .pic{height:66vh}
+    .hero .intro{padding:36px 28px 0}
+    section{padding-top:84px}
+    .classes{grid-template-columns:1fr;gap:40px}
+    .faq{grid-template-columns:1fr}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .grid figure:nth-child(1){grid-column:span 2;grid-row:auto;aspect-ratio:16/11}
+    .steps{grid-template-columns:1fr}
+    .steps li{border-right:0;border-bottom:1px solid var(--line);min-height:0;padding:12px 0;display:grid;grid-template-columns:28px 1fr;column-gap:8px}
+    .steps li::before{margin:0;grid-row:span 2}
+    footer.site{padding-bottom:100px}
+    .dock{display:flex;position:fixed;z-index:25;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
+    .dock .btn{flex:1;height:44px;font-size:14px}
+  }
+
+  /* ---------- 공방 소식 (관리자 화면에서 새 글 추가) ---------- */
+  .news{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:32px}
+  .news a{display:block;border-top:1px solid var(--ink);padding-top:14px}
+  .news time{display:block;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+  .news b{display:block;font-weight:600;margin-bottom:6px}
+  .news span{font-size:14px;color:var(--mute)}
+  .news a:hover b{text-decoration:underline;text-underline-offset:3px}
+  .prose{max-width:680px}
+  .prose p,.prose ul,.prose ol{margin-bottom:16px;color:var(--ink)}
+  .prose ul,.prose ol{padding-left:20px}
+  .prose h3,.prose h4,.prose h5{margin:28px 0 10px;font-weight:600}
+  .prose img{max-width:100%;height:auto;display:block;margin:20px 0}
+  .prose a{text-decoration:underline;text-underline-offset:3px}
+  .post-head{padding-top:72px}
+  .post-head time{color:var(--mute);font-size:13px}
+  .post-head h1{font-size:28px;font-weight:600;letter-spacing:-.015em;margin:6px 0 28px}
+  .back{display:inline-block;margin-top:40px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+  .lead p{margin-bottom:10px}
+  @media(max-width:860px){.news{grid-template-columns:1fr;gap:20px}}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="{{base}}"><span class="mark">봄</span>{{name}}</a>
+    <ul class="nav">
+      <li><a href="{{base}}#classes">세 가지 수업</a></li>
+      <li><a href="{{base}}#about">공방 소개</a></li>
+      <li><a href="{{base}}#news">공방 소식</a></li>
+      <li><a href="{{base}}#gallery">공방의 하루</a></li>
+      <li><a href="{{base}}#process">진행 과정</a></li>
+      <li><a href="{{base}}#faq">자주 묻는 질문</a></li>
+      <li><a href="{{base}}#visit">오시는 길</a></li>
+    </ul>
+    <div class="top-actions">
+      <a class="btn solid" href="{{form_url}}" target="_blank" rel="noopener">예약하기</a>
+      <button class="menu-btn" id="menu-btn" aria-expanded="false">메뉴</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="pic" data-src="images/hero.jpg" role="img" aria-label="햇살 드는 공방 선반 위의 수제비누"></div>
+    <div class="intro">
+      <span class="jelly" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <!--@hero-->
+      <div class="btns">
+        <a class="btn solid" href="{{form_url}}" target="_blank" rel="noopener">예약하기</a>
+        <a class="btn" href="#classes">세 가지 수업 보기</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="classes">
+    <div class="wrap">
+      <span class="label">세 가지 수업</span>
+      <h2>누구와, 어떤 자리를 위해 만들까요</h2>
+      <p class="lead">인원과 일정은 상담으로 맞춰 드려요.</p>
+      <div class="classes">
+        <!--@classes-->
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <span class="label">공방 소개</span>
+      <!--@about-->
+    </div>
+  </section>
+
+  <section id="news">
+    <div class="wrap">
+      <span class="label">공방 소식</span>
+      <h2>요즘 공방에서는</h2>
+      <div class="news">
+        <!--@news-->
+      </div>
+      <a class="more" href="news/">소식 모두 보기</a>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <span class="label">공방의 하루</span>
+      <h2>만든 비누와 클래스 풍경</h2>
+      <div class="grid" id="gallery-grid">
+        <figure></figure><figure></figure><figure></figure><figure></figure><figure></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <span class="label">진행 과정</span>
+      <!--@process-->
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap faq">
+      <!--@faq-->
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="wrap visit">
+      <div>
+        <span class="label">오시는 길</span>
+        <!--@visit-->
+        <div class="btns">
+          <a class="btn solid" href="{{form_url}}" target="_blank" rel="noopener">예약·문의하기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© {{name}}</span>
+    <span>{{footer}}</span>
+  </div>
+</footer>
+
+<nav class="dock" aria-label="빠른 문의">
+  <a class="btn solid" href="{{form_url}}" target="_blank" rel="noopener">예약·문의하기</a>
+</nav>
+
+<script>
+  /* ---------- 설정 (보통은 고칠 필요 없어요) ----------
+     GitHub Pages 주소가 아이디.github.io/저장소 형태면 자동으로 알아냅니다.
+     나중에 개인 도메인을 연결하면 아래 따옴표 안에 "아이디/저장소이름" 을 적어주세요. */
+  const GITHUB_REPO = "{{repo}}";
+
+  const loadImage = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(src); i.onerror = () => ok(null); i.src = src; });
+
+  /* 사진 자리: data-src 사진이 있으면 보여주기 */
+  document.querySelectorAll('.pic[data-src]').forEach(async el => {
+    const s = await loadImage(el.dataset.src);
+    if (s) el.style.backgroundImage = `url("${s}")`;
+  });
+
+  /* 공방의 하루 사진 목록 찾기
+     1) GitHub에 올라간 images/gallery 폴더를 그대로 읽어요 (파일 이름 상관없음)
+     2) 내 컴퓨터에서 미리볼 때는 1.jpg, 2.jpg … 순서로 찾아요 */
+  async function findGallery(){
+    let repo = GITHUB_REPO;
+    const host = location.hostname;
+    if (!repo && host.endsWith('.github.io')) {
+      const owner = host.split('.')[0];
+      const first = location.pathname.split('/').filter(Boolean)[0];
+      repo = `${owner}/${first || host}`;
+    }
+    if (repo) {
+      try {
+        const r = await fetch(`https://api.github.com/repos/${repo}/contents/public/images/gallery`);
+        if (r.ok) {
+          const files = (await r.json()).filter(f => f.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(f.name));
+          if (files.length) return files.map(f => `images/gallery/${f.name}`);
+        }
+      } catch (e) {}
+    }
+    const found = []; let miss = 0;
+    for (let n = 1; n <= 60 && miss < 3; n++) {
+      const s = await loadImage(`images/gallery/${n}.jpg`);
+      s ? (found.push(s), miss = 0) : miss++;
+    }
+    return found;
+  }
+
+  /* 공방의 하루: 사진을 섞어 5칸에 보여주고, 5장보다 많으면 4초마다 한 칸씩 교체 */
+  (async function(){
+    const list = await findGallery();
+    const tiles = [...document.querySelectorAll('#gallery-grid figure')];
+    if (!list.length) return;
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    const show = async (fig, src) => {
+      fig.dataset.src = src;
+      if (!(await loadImage(encodeURI(src)))) return;
+      const layer = document.createElement('div');
+      layer.className = 'ph';
+      layer.style.backgroundImage = `url("${encodeURI(src)}")`;
+      fig.appendChild(layer);
+      requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('on')));
+      setTimeout(() => [...fig.querySelectorAll('.ph')].slice(0, -1).forEach(el => el.remove()), 1400);
+    };
+    tiles.forEach((fig, i) => { if (list[i]) show(fig, list[i]); });
+    if (list.length <= tiles.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let next = tiles.length, last = -1;
+    setInterval(() => {
+      let t; do { t = Math.floor(Math.random() * tiles.length); } while (t === last);
+      last = t;
+      const shown = new Set(tiles.map(f => f.dataset.src));
+      let guard = 0;
+      while (shown.has(list[next % list.length]) && guard++ < list.length) next++;
+      show(tiles[t], list[next % list.length]);
+      next++;
+    }, 4000);
+  })();
+
+  /* 상단 메뉴 */
+  const hdr = document.getElementById('top'), mb = document.getElementById('menu-btn');
+  addEventListener('scroll', () => hdr.classList.toggle('scrolled', scrollY > 8), {passive:true});
+  mb.addEventListener('click', () => { const o = hdr.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.textContent = o ? '닫기' : '메뉴'; });
+  hdr.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => { hdr.classList.remove('open'); mb.setAttribute('aria-expanded', false); mb.textContent = '메뉴'; }));
+</script>
+</body>
+</html>
