@@ -21,8 +21,8 @@ GITHUB_REPO = "bomnalworks/soap-demo"
 GITHUB_BRANCH = "main"
 SITE_URL = "https://soap-demo.bomnalworks.com"
 # Cloudflare Zero Trust 에서 확인해 채우는 두 값 (설정 안내 4단계)
-ACCESS_TEAM_DOMAIN = "팀이름.cloudflareaccess.com"
-ACCESS_AUD = "Access 애플리케이션의 AUD 값"
+ACCESS_TEAM_DOMAIN = "bomnalworks.cloudflareaccess.com"
+ACCESS_AUD = "d304e57eede73a2c0705027a77ea4ee9a6e8e2f1fda58bfa9e51d708d09dc155"
 
 # GitHub 열쇠는 여기 적지 않아요. 아래 명령으로 따로 넣습니다:
 #   npx wrangler secret put GITHUB_TOKEN
